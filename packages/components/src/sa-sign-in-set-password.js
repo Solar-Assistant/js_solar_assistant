@@ -11,7 +11,7 @@ class SaSignInSetPassword extends HTMLElement {
 
   connectedCallback() {
     this.attachShadow({ mode: 'open' })
-    this.shadowRoot.innerHTML = `<style>${signInStyles}</style><div class="view"></div>`
+    this.shadowRoot.innerHTML = `<style>${signInStyles} .remember a { color: var(--sa-primary, #f97316); }</style><div class="view"></div>`
     this._render()
   }
 
@@ -25,6 +25,10 @@ class SaSignInSetPassword extends HTMLElement {
     const mode = this.getAttribute('mode') || 'reset'
     const heading = t(mode === 'set' ? 'set_your_password' : 'reset_your_password')
     const action  = t(mode === 'set' ? 'set_password'      : 'reset_password_btn')
+    // sa_cloud refuses to set an invited user's password until they accept the terms; a reset needs no acceptance.
+    const terms = mode === 'set'
+      ? `<label class="remember"><input type="checkbox" name="accepted_terms" required /> ${t('accept_terms')} <a href="/terms" target="_blank">${t('terms_link')}</a></label>`
+      : ''
     const view = this.shadowRoot.querySelector('.view')
     view.innerHTML = `
       <div class="card"><div class="card-section">
@@ -32,6 +36,7 @@ class SaSignInSetPassword extends HTMLElement {
           <h2>${heading}</h2>
           <input type="password" name="password" placeholder="${t('new_password')}" autocomplete="new-password" required />
           <input type="password" name="confirm" placeholder="${t('confirm_password')}" autocomplete="new-password" required />
+          ${terms}
           <button type="submit">${action}</button>
           <span class="error"></span>
         </form>
@@ -64,6 +69,7 @@ class SaSignInSetPassword extends HTMLElement {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           password,
+          ...(mode === 'set' && { accepted_terms: form.accepted_terms.checked }),
           organization_id: Number(this.getAttribute('organization-id')),
         }),
       })
