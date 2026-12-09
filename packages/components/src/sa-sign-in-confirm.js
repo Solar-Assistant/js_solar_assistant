@@ -27,7 +27,10 @@ class SaSignInConfirm extends HTMLElement {
       const res = await fetch(`${BASE}/user/confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({
+          token,
+          organization_id: Number(this.getAttribute('organization-id')),
+        }),
       })
 
       if (res.ok) {
